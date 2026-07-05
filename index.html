@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAPEH ILAW Lesson Plan Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#231942;
+  --ink-soft:#4a4066;
+  --paper:#F4F2F7;
+  --sheet:#FFFFFF;
+  --line:#DCD6E5;
+  --line-soft:#EAE6F0;
+  --accent-purple:#5B2A86;
+  --accent-purple-deep:#3D1B5E;
+  --accent-magenta:#C8285F;
+  --accent-green:#2F9E5B;
+  --danger:#B3261E;
+  --shadow: 0 1px 2px rgba(35,25,66,0.06), 0 8px 24px rgba(35,25,66,0.08);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'IBM Plex Sans', system-ui, sans-serif;
+  font-size:14.5px;
+  line-height:1.5;
+}
+.app{
+  display:grid;
+  grid-template-columns: 390px 1fr;
+  min-height:100vh;
+}
+@media (max-width: 900px){
+  .app{grid-template-columns: 1fr;}
+  .sidebar{position:relative; max-height:none;}
+}
+
+/* ---------- SIDEBAR ---------- */
+.sidebar{
+  background:var(--sheet);
+  border-right:1px solid var(--line);
+  padding:26px 22px 40px;
+  position:sticky; top:0; height:100vh; overflow-y:auto;
+}
+.brand{
+  display:flex; flex-direction:column; gap:2px; margin-bottom:22px;
+}
+.brand .eyebrow{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:10.5px; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--accent-magenta); font-weight:600;
+}
+.brand h1{
+  font-family:'Fraunces', serif; font-weight:600; font-size:24px; margin:2px 0 4px;
+  color:var(--accent-purple-deep); line-height:1.15;
+}
+.brand p{margin:0; font-size:12.5px; color:var(--ink-soft);}
+
+.seg{
+  display:flex; background:var(--line-soft); border-radius:10px; padding:3px; margin-bottom:18px;
+}
+.seg button{
+  flex:1; border:0; background:transparent; padding:9px 6px; font-size:12.5px; font-weight:600;
+  color:var(--ink-soft); border-radius:8px; cursor:pointer; font-family:inherit; transition:.15s;
+}
+.seg button.active{ background:var(--accent-purple); color:#fff; box-shadow:var(--shadow);}
+
+.field{margin-bottom:16px;}
+.field label{
+  display:block; font-size:11.5px; font-weight:600; text-transform:uppercase; letter-spacing:.04em;
+  color:var(--ink-soft); margin-bottom:6px;
+}
+.field select, .field input[type=text], .field input[type=date], .field input[type=number]{
+  width:100%; padding:9px 10px; border-radius:8px; border:1.5px solid var(--line);
+  font-family:inherit; font-size:13.5px; color:var(--ink); background:#fff;
+}
+.field select:focus, .field input:focus{ outline:2px solid var(--accent-purple); outline-offset:1px; border-color:var(--accent-purple);}
+.row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.row3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;}
+
+.divider{ height:1px; background:var(--line); margin:20px 0; border:0;}
+
+.comp-box{
+  border:1.5px dashed var(--line); border-radius:10px; padding:12px; max-height:320px; overflow-y:auto; background:#FBFAFD;
+}
+.comp-box h4{
+  margin:0 0 8px; font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--accent-purple);
+  display:flex; justify-content:space-between; align-items:center; gap:8px;
+}
+.comp-box h4 button{
+  font-family:'IBM Plex Mono',monospace; font-size:9.5px; text-transform:none; letter-spacing:0;
+  background:none; border:1px solid var(--line); border-radius:6px; padding:2px 6px; cursor:pointer; color:var(--ink-soft);
+  white-space:nowrap;
+}
+.comp-item{
+  display:grid; grid-template-columns:20px 1fr 58px; gap:8px; align-items:flex-start; padding:7px 2px; font-size:12.6px; border-bottom:1px solid var(--line-soft);
+}
+.comp-item:last-child{border-bottom:0;}
+.comp-item input[type=checkbox]{margin-top:3px;}
+.comp-item .wk-input{
+  width:100%; padding:4px 5px; font-size:11.5px; border-radius:6px; border:1.3px solid var(--line); text-align:center;
+  font-family:'IBM Plex Mono', monospace; background:#fff;
+}
+.comp-item .wk-input:focus{outline:2px solid var(--accent-purple); border-color:var(--accent-purple);}
+.comp-item .wk-label{font-size:9px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); text-align:center; display:block; margin-bottom:2px;}
+.col-heads{ display:grid; grid-template-columns:20px 1fr 58px; gap:8px; padding:0 2px 4px; }
+.col-heads span{font-size:9px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); text-align:center;}
+.col-heads span:nth-child(2){text-align:left;}
+
+.theme-tag{
+  font-family:'Fraunces', serif; font-style:italic; font-size:13.5px; color:var(--accent-purple-deep); margin:0 0 10px;
+  padding-bottom:8px; border-bottom:1px dotted var(--line);
+}
+.activities-note{
+  font-size:11.8px; color:var(--ink-soft); background:var(--line-soft); border-radius:8px; padding:8px 10px; margin-top:10px;
+}
+.activities-note b{color:var(--ink);}
+
+.btn{
+  width:100%; padding:12px; border-radius:10px; border:0; font-family:inherit; font-weight:700; font-size:13.5px;
+  cursor:pointer; letter-spacing:.01em; display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.btn-primary{ background:linear-gradient(135deg, var(--accent-purple), var(--accent-magenta)); color:#fff; box-shadow:var(--shadow);}
+.btn-primary:disabled{opacity:.55; cursor:not-allowed;}
+.btn-secondary{ background:#fff; color:var(--accent-purple-deep); border:1.5px solid var(--line); margin-top:8px;}
+.btn-ghost{background:transparent; color:var(--ink-soft); text-decoration:underline; font-weight:500; padding:6px;}
+
+.status-line{
+  font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--accent-purple); margin-top:10px; min-height:16px;
+}
+.status-line.err{color:var(--danger);}
+
+.spinner{
+  width:13px; height:13px; border-radius:50%; border:2px solid rgba(255,255,255,.4); border-top-color:#fff;
+  animation:spin .7s linear infinite; display:inline-block;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+.hint{ font-size:11.5px; color:var(--ink-soft); margin-top:4px; line-height:1.45;}
+
+/* ---------- MAIN ---------- */
+.main{ padding:34px 44px 80px; max-width:920px; margin:0 auto;}
+.term-ribbon{
+  display:flex; gap:0; margin-bottom:26px; font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+}
+.term-ribbon span{
+  flex:1; text-align:center; padding:8px 4px; color:var(--ink-soft); border-bottom:3px solid var(--line);
+}
+.term-ribbon span.active{ color:var(--accent-purple-deep); border-bottom-color:var(--accent-magenta); font-weight:700;}
+
+.empty-state{
+  text-align:center; padding:90px 20px; color:var(--ink-soft);
+}
+.empty-state h2{ font-family:'Fraunces', serif; font-weight:500; color:var(--accent-purple-deep); font-size:22px;}
+.empty-state p{max-width:420px; margin:8px auto 0; font-size:13.5px;}
+
+.sheet{
+  background:var(--sheet); border-radius:14px; box-shadow:var(--shadow); padding:38px 42px; margin-bottom:34px; position:relative;
+}
+.sheet .kicker{
+  font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent-magenta); font-weight:600;
+  margin-bottom:6px;
+}
+.sheet h2.title{
+  font-family:'Fraunces', serif; font-weight:600; font-size:24px; color:var(--accent-purple-deep); margin:0 0 22px; line-height:1.2;
+}
+
+.meta-table{ width:100%; border-collapse:collapse; margin-bottom:26px; border:1.5px solid var(--ink); border-radius:2px; overflow:hidden;}
+.meta-table tr{border-bottom:1px solid var(--line);}
+.meta-table tr:last-child{border-bottom:0;}
+.meta-table td{ padding:9px 14px; vertical-align:top; font-size:13px;}
+.meta-table td.label{
+  width:190px; font-weight:700; font-family:'Fraunces', serif; font-style:italic; font-size:13.5px;
+  border-right:1px dotted var(--line); color:var(--accent-purple-deep); background:#FBFAFD;
+}
+.meta-table td.value[contenteditable=true], .meta-table td.value input{ outline:none;}
+.meta-table td.value input{border:0; width:100%; font-family:inherit; font-size:13px; background:transparent; padding:2px 0;}
+.meta-table td.value input:focus{ background:#FBF6FF;}
+
+.section-block{ margin-bottom:26px; }
+.section-block .sec-head{
+  display:flex; align-items:baseline; gap:10px; border-bottom:2px solid var(--ink); padding-bottom:6px; margin-bottom:14px;
+}
+.section-block .sec-head h3{
+  font-family:'Fraunces', serif; font-weight:700; font-size:16px; margin:0; color:var(--ink);
+}
+.subfield{ margin-bottom:16px; display:grid; grid-template-columns:210px 1fr; gap:16px;}
+@media (max-width:700px){ .subfield{grid-template-columns:1fr;} }
+.subfield .sf-label{ font-weight:700; font-family:'Fraunces', serif; font-style:italic; font-size:13.5px; color:var(--accent-purple-deep);}
+.subfield .sf-guide{ font-size:11px; color:var(--ink-soft); font-weight:400; font-style:normal; display:block; margin-top:3px; line-height:1.4;}
+.editable{
+  border:1px solid var(--line); border-radius:8px; padding:10px 12px; min-height:44px; font-size:13.3px; outline:none; background:#fff;
+}
+.editable:focus{ border-color:var(--accent-purple); box-shadow:0 0 0 3px rgba(91,42,134,0.08);}
+.editable ul, .editable ol{ margin:0; padding-left:19px;}
+.editable li{margin-bottom:4px;}
+.editable[data-placeholder]:empty:before{
+  content: attr(data-placeholder); color:#A79FBA; font-style:italic;
+}
+
+.ai-badge{
+  display:inline-flex; align-items:center; gap:4px; font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.05em;
+  text-transform:uppercase; background:var(--line-soft); color:var(--accent-purple); border-radius:6px; padding:2px 7px; margin-left:6px; vertical-align:middle;
+}
+.week-badge{
+  display:inline-flex; align-items:center; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.05em;
+  text-transform:uppercase; background:var(--accent-purple); color:#fff; border-radius:6px; padding:3px 9px; margin-left:10px; vertical-align:middle;
+}
+
+.sheet-toolbar{
+  display:flex; gap:10px; margin-bottom:14px; justify-content:flex-end;
+}
+.sheet-toolbar button{
+  font-family:'IBM Plex Mono',monospace; font-size:11px; border:1px solid var(--line); background:#fff; color:var(--ink-soft);
+  border-radius:7px; padding:6px 10px; cursor:pointer;
+}
+.sheet-toolbar button:hover{ border-color:var(--accent-purple); color:var(--accent-purple);}
+
+.export-bar{
+  position:sticky; bottom:0; background:linear-gradient(180deg, transparent, var(--paper) 30%); padding:22px 0 6px;
+  display:flex; gap:10px; justify-content:center;
+}
+.export-bar button{
+  font-family:'IBM Plex Sans'; font-weight:700; font-size:13px; border-radius:10px; padding:12px 22px; cursor:pointer; border:0;
+  box-shadow:var(--shadow);
+}
+.export-bar .ex-word{ background:var(--accent-purple-deep); color:#fff;}
+.export-bar .ex-print{ background:#fff; color:var(--accent-purple-deep); border:1.5px solid var(--line);}
+
+.progress-wrap{ margin-top:10px; }
+.progress-track{ height:6px; background:var(--line-soft); border-radius:99px; overflow:hidden;}
+.progress-fill{ height:100%; background:linear-gradient(90deg,var(--accent-purple),var(--accent-magenta)); width:0%; transition:width .3s;}
+
+@media print{
+  .sidebar, .sheet-toolbar, .export-bar, .term-ribbon{display:none !important;}
+  .app{display:block;}
+  .main{padding:0; max-width:none;}
+  .sheet{box-shadow:none; border:1px solid #ccc; page-break-after:always; border-radius:0;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="eyebrow">DepEd &middot; MATATAG</span>
+      <h1>MAPEH ILAW<br>Generator</h1>
+      <p>Grades 4&ndash;10 &middot; Budget of Work &rarr; ILAW lesson plan</p>
+    </div>
+
+    <div class="seg" id="modeSeg">
+      <button class="active" data-mode="single">Single Lesson</button>
+      <button data-mode="batch">Full Term Batch</button>
+    </div>
+
+    <div class="field">
+      <label for="gradeSel">Grade Level</label>
+      <select id="gradeSel">
+        <option value="4">Grade 4</option>
+        <option value="5">Grade 5</option>
+        <option value="6">Grade 6</option>
+        <option value="7">Grade 7</option>
+        <option value="8">Grade 8</option>
+        <option value="9">Grade 9</option>
+        <option value="10">Grade 10</option>
+      </select>
+    </div>
+
+    <div class="row3">
+      <div class="field">
+        <label for="termSel">Term</label>
+        <select id="termSel">
+          <option value="1">First Term</option>
+          <option value="2">Second Term</option>
+          <option value="3">Third Term</option>
+          <option value="all">All 3 Terms</option>
+        </select>
+      </div>
+      <div class="field" id="domainField">
+        <label for="domainSel">Domain</label>
+        <select id="domainSel">
+          <option value="ma">Music &amp; Arts</option>
+          <option value="peh">PE &amp; Health</option>
+        </select>
+      </div>
+      <div class="field" id="weekFocusFieldWrap">
+        <label for="weekFocusSel">Week</label>
+        <select id="weekFocusSel"><!-- populated by JS --></select>
+      </div>
+    </div>
+
+    <div class="field" id="compFieldWrap">
+      <label>Competency &rarr; Week mapping</label>
+      <div class="comp-box" id="compBox"><!-- populated by JS --></div>
+      <p class="hint" id="compHint">Assign each competency to the week you'll teach it, and check the ones this lesson covers. Picking a Week above auto-checks its mapped competencies — the BOW leaves pacing up to you, so this mapping is yours to set.</p>
+    </div>
+
+    <hr class="divider">
+
+    <div class="row2">
+      <div class="field"><label>School</label><input type="text" id="fSchool" placeholder="e.g. San Isidro Elem. School"></div>
+      <div class="field"><label>Teacher/s</label><input type="text" id="fTeacher" placeholder="Full name"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Grade &amp; Section</label><input type="text" id="fSection" placeholder="e.g. 7 - Sampaguita"></div>
+      <div class="field"><label>No. of Sessions</label><input type="text" id="fSessions" placeholder="e.g. 2"></div>
+    </div>
+    <div class="field"><label>Date(s)</label><input type="text" id="fDate" placeholder="e.g. July 7-8, 2026"></div>
+
+    <hr class="divider">
+
+    <button class="btn btn-primary" id="genBtn">
+      <span id="genBtnLabel">✨ Generate Lesson Plan</span>
+    </button>
+    <div class="progress-wrap" id="progressWrap" style="display:none;">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <div class="status-line" id="statusLine"></div>
+    <p class="hint">Learning objectives, activity flow, resources, and assessment are AI-drafted from the DepEd Budget of Work — review and edit before use. Learner Context and Reflections are left for you to fill in, since only you know your class.</p>
+  </aside>
+
+  <main class="main" id="mainArea">
+    <div class="empty-state" id="emptyState">
+      <h2>Pick a grade, term, week, and domain to begin</h2>
+      <p>The generator pulls the exact learning competencies from the DepEd MAPEH Three-Term Budget of Work, lets you map them to weeks, then drafts the rest of the ILAW lesson plan around whatever week you're teaching.</p>
+    </div>
+  </main>
+
+</div>
+
+<script>
+// DepEd MAPEH Three-Term Budget of Work data, Grades 4-10
+// Extracted from G4_MAPEH.pdf ... G10_MAPEH.pdf
+const BOW_DATA = {
+4:{1:{theme:"My Cultural Identity and My Province",ma:["Discuss the basic concepts and principles of sound, theater, dance and visual elements based on the representations in the creative works of their province.","Describe concepts and ideas about their cultural identity based on the representations in the creative works of their province.","Explain relevant and/or unique local processes and practices in producing/performing creative works that reveal their cultural identity.","Use relevant, and appropriate local processes and practices in producing/performing creative works that reveal their cultural identity."],peh:["Explain the concept and importance of personal health for active living.","Demonstrate proper personal hygiene practices.","Relate current health status to body awareness.","Explain the characteristics and importance of promoting a healthy family.","Demonstrate one's roles and responsibilities in promoting family health.","Perform physical activities using target and/or invasion game concepts with agility, balance, coordination, and speed for active and healthy living."],pehActivities:["Target Games: Tatsing, Calahoyo, Tumbang Preso, Tamaang-Tao, Batuhang Bola, Bati-Cobra, Pata, and/or other unpublished local games","Invasion Games: Agawan Base, Agawan Sulok, Lawin at Sisiw, Ubusang Lahi, Agawan Panyo, Patintero, Langit-Lupa, Araw-Lilim, Kawat-Kawat, and/or other unpublished local games"]},
+2:{theme:"Influences of Faiths, Beliefs, Legends, and/or Folklore of the Province on Music and Arts",ma:["Discuss the concepts, properties, and principles of sound, theater, dance and visual elements based on the representations of local creative works.","Relate faiths, beliefs, and/or narratives/stories based on the representations of local creative works with basic concepts and principles of sound, theater, dance and visual elements.","Compare the musical, theatrical, dance, and visual arts representations of local concepts (e.g. use of range of dynamics, use of colors and symbols) in relevant creative works based on the faiths, beliefs, and/or legends and narratives/stories of the province.","Experiment with relevant, appropriate, and available local processes and musical/improvised instruments, theatrical, dance and art materials in producing/performing creative works that reveal their faiths and beliefs, and/or legends and narratives.","Produce a creative work about their personal beliefs and faiths, and/or stories/narratives in the community using appropriate local concepts, processes, and practices in the sound, theater, dance, and visual arts."],peh:["Discuss the concept and importance of eating safe and healthy food.","Demonstrate healthy and balanced food choices to include essential nutrients.","Describe the benefits of eating a balanced meal when engaging in physical activities.","Engage actively in different rhythmic activities and dances for improving one's movement competence and physical activity participation."],pehActivities:["Dance Exercise, Movement Exploration, Fundamental Dance Movements (local context), Fundamental Dance Steps (2/4-time), and/or Social Dance Mixers (2/4-time)"]},
+3:{theme:"Celebrations in my Province and Region",ma:["Examine the properties of sound, theatrical, dance, visual elements, and design principles observed in selected sample creative works from their province.","Distinguish the unique musical, visual, dance and theatrical concepts, processes, and practices in the creative works found in the cultural celebrations of their province/region.","Select appropriate practices, choice of themes, mediums, and concepts of celebrations found in their province/region for the production of their creative works.","Produce creative artworks based on the celebrations of their culture, province, region using available local concepts, processes and practices, and beliefs as the theme."],peh:["Discuss child's basic health rights for active living.","Demonstrate ways to be an informed, critical, and responsible Filipino consumer.","Describe the effects of health and fitness facts and fads in physical activity participation.","Engage actively in different rhythmic activities and dances for improving their movement competence and physical activity participation."],pehActivities:["Dance Exercise (e.g., DepEd Galaw Pilipinas), Movement Exploration, Fundamental Dance Movements (local context), Fundamental Dance Steps (2/4-time), and/or Social Dance Mixers (2/4-time)"]}},
+5:{1:{theme:"Exploring Forms, Functions, Mediums, Patterns, and Practices of the Early Philippine Music and Arts",ma:["Discuss various forms, functions, mediums, patterns, and practices of the early Philippine performing and visual arts in their locality/province/region.","Categorize and apply mediums, patterns, symbolisms, and other relevant practices (rhythm, tempo, choice of motifs, materials, mediums) found in their region during the early Philippine period in the creation of performing and visual arts.","Assess sample works based on the personal meanings derived from the early Philippine performing and visual arts.","Adapt the conventional processes and practices of early Philippine performing and visual arts in their creative works.","Evaluate creative works based on identified conventions during the early Philippine performing and visual arts."],peh:["Apply various healthy coping strategies to manage stress.","Demonstrate assertive behaviour to prevent and deal with bullying, harassment, discrimination, and violence.","Describe concepts, effects, and ways to manage changes during puberty.","Analyze various family roles in managing changes during puberty.","Perform physical activities using striking/fielding and/or net/wall game concepts with agility, balance, and coordination for active living."],pehActivities:["Striking & Fielding Games: Kickball, Syato, Bati-Cobra, Tupa, and/or other unpublished local games","Net/Wall Games: Pickle Ball, Wall Ball, Ringo"]},
+2:{theme:"Exploring Philippine Music and Arts during the 16th – 17th Century (1521-1600)",ma:["Differentiate the relevant changing styles, functions, and conventions in performing and visual arts processes and practices between the 16th–17th Century.","Determine the styles and functions of representative works based on the concepts, processes, and practices in performing and visual arts of the 16th–17th Century.","Apply the mediums, patterns, forms, and relevant practices in performing and visual arts in the production of creative works inspired by their locality/province/region during the 16th–17th Century.","Examine their creative works based on accepted conventional processes and practices in performing and visual arts during the 16th–17th Century."],peh:["Explain the proper use of medicines as health products to prevent misuse and harm to the body.","Analyze the negative effects of gateway drugs on the individual, family, and community.","Determine the negative effects of medicine misuse and use of gateway drugs to physical activity and fitness.","Participate actively in different rhythmic activities and dances for maintaining their movement competence and physical activity participation."],pehActivities:["Movement Exploration, Fundamental Dance Movements (local context), and Social Dance Mixers (2/4-time)"]},
+3:{theme:"Exploring Music and Arts as Influenced by the Middle Spanish Colonial Period (1600-1800)",ma:["Distinguish relevant concepts, processes, and practices applied in the different performing and visual arts during the 17th–18th Century in their locality/province/region.","Discuss contemporary forms in performing and visual arts inspired by the conventions during the 17th–18th Century.","Evaluate creative works based on identified conventions during the 17th–18th Century.","Adapt conventional processes and practices in performing and visual arts during the 17th–18th Century in their creative works."],peh:["Discuss potential hazards and safety guidelines at home, in school, in the community, and outdoors.","Demonstrate self-management skills for road safety.","Analyze ways to prevent injuries during physical activity participation.","Participate actively in different rhythmic activities and dances for maintaining their movement competence and physical activity participation."],pehActivities:["Movement Exploration, Fundamental Dance Movements (local context), and Social Dance Mixers (3/4-time)"]}},
+6:{1:{theme:"Development in Music and Arts in the 19th Century, the Philippine Revolutionary Period (1801-1898), and American Period (1898-1935)",ma:["Explain how relevant events and principles/beliefs/ideas in the Revolutionary and American Period in the Philippines influenced the concepts, processes, and practices in performing and visual arts.","Discriminate ideas, functions, and practices used in representative creative works between the American Period and the Revolutionary Period.","Interpret conventional concepts, processes, and practices in their creative work inspired by 19th Century or Philippine Revolutionary and American Period performing and visual arts.","Incorporate conventional concepts, processes, and practices, with their personal preferences, in their contemporary creative work inspired by Philippine performing and visual arts during the Revolutionary and American Period."],peh:["Explain the interdependence of the different health dimensions in developing holistic wellness.","Evaluate how changes in the different health dimensions affect adolescents' well-being.","Engage in physical and other activities to improve holistic wellness.","Execute modified physical activities (target/invasion games) by applying its concepts and skills for active living."],pehActivities:["Games to be Modified — Target Games: Tatsing, Calahoyo, Tumbang Preso, Tamaang-Tao, Batuhang Bola, Bati-Cobra, Pata, and/or other unpublished local games","Invasion Games: Agawan Base, Agawan Sulok, Lawin at Sisiw, Ubusang Lahi, Agawan Panyo, Patintero, Langit-Lupa, Araw-Lilim, Kawat-Kawat, and/or other unpublished local games"]},
+2:{theme:"Development of Music and Arts during the Commonwealth Period and/or Japanese Occupation (1935-1946)",ma:["Discuss how relevant events and principles/beliefs/ideas in the Commonwealth Period and/or Japanese Occupation (1935–1946) influenced the concepts, processes, and practices in performing and visual arts.","Determine how the Filipino identity is expressed in creative works during the Commonwealth Period and/or Japanese Occupation.","Assess sample or personal creative works based on the conventions during the Commonwealth Period and/or Japanese Occupation.","Incorporate concepts, processes, and practices, according to their preferences, in their contemporary creative work inspired by Philippine performing and visual arts during the Commonwealth Period and/or Japanese Occupation."],peh:["Discuss the concepts and benefits of preventing early pregnancy.","Evaluate the value of the family in helping adolescents deal with sexual and reproductive health concerns, particularly in preventing teenage pregnancy.","Execute modified physical activities (striking/fielding or net/wall game) by applying the concepts and skills for active living."],pehActivities:["Games to be Modified — Striking & Fielding Games: Kickball, Syato, Bati-Cobra, Tupa, and/or other unpublished local games","Net/Wall Games: Pickle Ball, Wall Ball, Ringo"]},
+3:{theme:"My Filipino Identity",ma:["Determine how Filipino identities are expressed in relevant creative works in terms of culture, history, and nationhood.","Select appropriate forms, processes/instruments/mediums/technology in making their creative works.","Assess creative work/s (selected or personal) based on personal preferences and accepted conventions in performing and visual arts.","Produce contemporary creative works depicting their historical/cultural/national identities using appropriate and relevant concepts, processes, practices, and technologies in performing and visual arts."],peh:["Explain the nature of common communicable diseases.","Analyze healthful ways of preventing and controlling common communicable diseases.","Discuss the nature and effects of environmental concerns using the concept of One Health.","Evaluate basic strategies in managing and promoting environmental health sanitation through community participation and collaboration.","Lead actively in different rhythmic activities and dances in sustaining their movement competence and physical activity participation."],pehActivities:["Dance Exercise (e.g., DepEd Galaw Pilipinas), Exercises (with light apparatus), Dance Movements (local street dance and festival), and/or Traditional Dances (with implements: sticks, scarf, bamboo castanets, etc.) or any national dance"]}},
+7:{1:{theme:"Contemporary and Emerging Music and Arts of the Philippines and Southeast Asia and their Cultural Influences",ma:["Discuss how representative contemporary and emerging performing and visual arts of the Philippines and selected Southeast Asian countries influence their cultural identity and diversity.","Distinguish subjects, themes, concepts, mediums, processes, techniques, and/or practices applied in contemporary and emerging performing and visual arts of the Philippines and selected Southeast Asian countries.","Evaluate representative creative works of the Philippines and selected Southeast Asian countries based on cultural influences in identified subjects, themes, concepts, mediums, processes, techniques, and/or practices.","Produce creative works about contemporary and emerging popular performing and visual arts of the Philippines and selected Southeast Asian countries using relevant concepts, processes, techniques, and/or practices.","Assess their competency in the production of creative work based on concepts, processes, techniques, and/or practices used in selected Philippine and Southeast Asian contemporary and emerging performing and visual arts."],peh:["Discuss common adolescents' concerns that can affect mental health.","Apply ways to safeguard their mental health.","Apply effective strategies in preventing and managing conflicts in the family.","Perform physical activities by applying principles and concepts of target and/or invasion games to solve tactical problems for active living.","Execute appropriate skills of sports and the required fitness concepts of chosen target and/or invasion games in responding to tactical problems."],pehActivities:["Target Games — Unopposed: Golf, Archery, Bowling, Bocce Ball, Darts; Opposed: Billiards, Croquet, Lawn Bowls","Combative Sports: Arnis, Taekwondo, Boxing, Fencing, Pencak Silat, Wushu, Muay Thai, Karatedo, and/or Sole Fighting (Rapandapanan)","Invasion Games: Basketball, Football, Floorball, Futsal, Ultimate Frisbee, Handball, Tchoukball, and/or Water Polo (Swimming)"]},
+2:{theme:"Conventional Traditional/Local Folk Music and Arts of Pre-war Philippines and Southeast Asia (1935-1942) and/or Nationalistic Music and Arts in the Post-war Philippines and Southeast Asia (1946-late 1950s)",ma:["Explain important subjects, themes, concepts, and contexts of conventional local folk and nationalistic Music and Arts of pre-war (1935–1942) and/or post-war (1946–late 1950s) Philippines and selected Southeast Asian countries.","Analyze relevant processes, techniques, mediums, and practices used in traditional/local folk and/or nationalistic Music and Arts of the Philippines and Southeast Asia in relation to their historical and cultural contexts.","Apply selected conventional, contemporary, and/or emerging concepts, processes, and techniques inspired by Philippine and Southeast Asian folk and/or nationalistic Music and Arts in guided artistic exercises or studies.","Produce an integrative creative work that synthesizes music and/or arts elements using appropriate concepts, processes, techniques, and practices reflective of pre-war traditional/local folk and/or post-war nationalistic expressions of the Philippines and Southeast Asia."],peh:["Explain the importance of healthy eating during adolescence.","Apply ways to prevent adolescents' nutritional concerns.","Relate healthy eating to physical activity participation.","Practice technical and expressive skills to improve proficiency in genre and style-specific techniques in developing movement competence and physical activity participation."],pehActivities:["Christian Dances with Western Influences: e.g. Ba-Ingles, Jota Batangueña, Purpuri, Alcamfor, Kuratsa, Lancero, Mazurka Boholana, Habanera Botolena"]},
+3:{theme:"Southeast Asian Music and Arts and Integrative Creative Works of Selected Philippine and Southeast Asian Arts",ma:["Explain how relevant customs, principles, beliefs, traditions, and/or ideas from countries in Southeast Asia influenced the concepts, processes, techniques, and/or practices used in the integrative arts of Southeast Asian countries.","Discuss the influence of traditional concepts, principles, beliefs, traditions, and/or ideas on contemporary performing and visual art forms.","Select appropriate subjects, themes, concepts, mediums, processes, techniques, and/or practices in making a creative work.","Evaluate representative pieces or their creative work based on the conventions/criteria of the integrative creative works of Philippine and selected Southeast Asian performing and visual arts.","Produce an integrative creative work showing their informed understanding of the customs and traditions of the Philippines and selected Southeast Asian countries, using appropriate relevant concepts, processes, techniques, and/or practices in performing and visual arts."],peh:["Discuss basic first aid concepts, objectives, principles, and procedures for managing common conditions.","Apply self-management skills and practices for road and water safety.","Practice first aid procedures for injuries related to physical activities and other emergency situations.","Perform dances using genre and style specific techniques, expressive ideas, and skills to develop movement competence and physical activity participation."],pehActivities:["ASEAN/Asian Dances: e.g. joget/zapin (Malaysia), pon poo thai (Thailand), bon dance/parasol dance (Japan), fan dance (China), and other ASEAN/Asian dances","American Dances: e.g. Red River Valley, Oh Susana, Grand March, and other square dances","European Dances: e.g. Tarantela, Arkadsky, Minuet, La Cucaracha, Varsovienne, Rheilander for Three, and other European dances"]}},
+8:{1:{theme:"Emerging Popular Music and Arts in Asia and their Cultural Influences",ma:["Explore the emerging popular performing and visual arts in selected Asian countries.","Analyze the cultural influences, relationships, and characteristics (similarities and differences) of emerging and contemporary concepts, techniques, processes, and/or practices in various Asian popular performing and visual arts.","Evaluate representative creative works based on concepts, techniques, processes, and/or practices of emerging and contemporary Asian popular performing and visual arts.","Integrate relevant concepts, techniques, processes, and/or practices of emerging and contemporary Asian popular performing and visual arts in the production of their creative work."],peh:["Explain the importance of values in building a healthy and positive sexuality and preventing gender-based issues.","Discuss sexually transmitted infections and their preventive measures.","Perform physical activities by applying principles and concepts of striking/fielding games to solve tactical problems for active living.","Execute appropriate skills of sports and the required fitness abilities of chosen striking/fielding games in responding to tactical problems."],pehActivities:["Striking/Fielding Games: Baseball, Cricket, Softball, Choctaw Stickball, and/or Kickball"]},
+2:{theme:"Conventional Significant Folk and/or Court Music and Arts of Asia",ma:["Explain the cultural meanings, artistic purposes, and aesthetic principles of significant folk and/or court Music and Arts of selected Asian countries in relation to their historical and social contexts.","Discuss the concepts, techniques, processes, and practices used in Asian folk and/or court Music and Arts, highlighting how these shape artistic form, function, and expression.","Apply selected conventional and emerging concepts, techniques, and processes from Asian folk and/or court Music and Arts through guided creative activities.","Evaluate their own or others' skills in producing creative works based on selected conventional and emerging concepts, techniques, and processes from Asian folk and/or court Music and Arts.","Produce an integrated creative work inspired by Asian folk and/or court Music and Arts using appropriate concepts, techniques, processes, and practices."],peh:["Discuss the characteristics of friendships, long-term commitments, marriage, and parenting.","Evaluate the various ways to show affection in relationships.","Demonstrate effective self-regulation skills to avoid inappropriate or non-consensual physical contact in all physical activity participation.","Perform safely physical activities by applying principles and concepts of net/wall games to solve tactical problems for active living.","Execute safely appropriate skills of sports and the required fitness abilities of chosen net/wall games in responding to tactical problems."],pehActivities:["Net/Wall Games: Table Tennis, Lawn Tennis, Volleyball, Squash, Badminton, Sepak Takraw, and/or Pickleball"]},
+3:{theme:"Integrative Creative Works of Selected Asian Music and Arts",ma:["Examine representative integrative creative works using relevant conventional and emerging concepts, techniques, processes, and/or practices in selected Asian performing and visual arts festivals/productions.","Distinguish the cultural influences (e.g. geography, religion, entertainment, customs, and traditions) of selected Asian performing and visual arts festivals and productions.","Assess their competency in the production of integrative creative work based on concepts, processes, techniques, and/or practices of selected Asian performing and visual arts festivals/productions.","Integrate relevant conventional and emerging concepts, techniques, processes, and/or practices of selected Asian performing and visual arts festivals/productions in their creative works."],peh:["Explain the nature, general effects of, and preventive measures against the use of psychoactive substances.","Evaluate interventions, laws, and policies to prevent the use of psychoactive substances.","Discuss ways to be an informed consumer.","Examine health information, health products, health services, and health care providers.","Analyze various forms of quackery and fraudulent health services and their associated risks.","Practice technical and expressive skills to develop proficiency in genre and style-specific techniques to enhance movement competence and physical activity participation."],pehActivities:["Dances of the Northern Highlands: from Abra, Apayao, Benguet, Ifugao, Kalinga, Mountain Province, Nueva Ecija, and Nueva Vizcaya"]}},
+9:{1:{theme:"Emerging Popular Music and Arts of the World and their Cultural Influences in Relation to Filipino Culture",ma:["Examine emerging concepts, techniques, processes, and/or practices of emerging popular performing and visual arts of the world and their cultural influences in relation to Filipino culture and identity.","Explore technology-based mediums used in emerging popular performing and visual arts based on selected emerging concepts, techniques, processes, and/or practices.","Discuss the relevant cultural, socio-economic (for business), and ethnic considerations and standards in the performing and visual arts industries.","Evaluate the relevant concepts, techniques, processes, and/or practices used in their creative works in relation to appropriate emerging popular performing and visual arts standards.","Produce creative works on selected emerging concepts, techniques, processes, and/or practices of popular performing and visual arts of the world with technology-based mediums in the context of Filipino culture, informed by relevant issues."],peh:["Discuss ways to protect self from intentional injuries.","Formulate recommendations to prevent intentional injuries.","Create sport/s using target and/or invasion game principles and concepts."],pehActivities:["Learner Conceptualized Sport/s","Target Games — Unopposed: Golf, Archery, Bowling, Bocce Ball, Darts; Opposed: Billiards, Croquet, Lawn Bowls","Combative Sports: Arnis, Taekwondo, Boxing, Fencing, Pencak Silat, Wushu, Muay Thai, Karatedo, and/or Sole Fighting (Rapandapanan)","Invasion Games: Basketball, Football, Floorball, Futsal, Ultimate Frisbee, Handball, Tchoukball, and/or Water Polo (Swimming)"]},
+2:{theme:"Conventional and Modernist Western Music and Arts, and Issues and Trends in World Music and Arts in Relation to Filipino Culture (Social Justice and Democracy)",ma:["Explain how Filipino culture and diversity are represented or challenged in conventional and modernist Western Music and Arts within historical and social contexts.","Analyze the influence of Western conventional and modernist concepts on Filipino artistic expressions in relation to contemporary issues and global trends in Music and Arts.","Evaluate the relevance of selected Western Music and Arts concepts and practices when applied to Filipino cultural identity and diversity.","Apply relevant conventional, contemporary, or emerging concepts, techniques, or processes in guided creative activities that reflect Filipino cultural perspectives.","Produce a creative work inspired by conventional and modernist Western Music and Arts that meaningfully expresses Filipino culture, identity, and diversity in relation to current world issues and trends."],peh:["Discuss the importance of responsible parenthood and family planning.","Formulate strategies for addressing population growth.","Examine the impact of physical activity participation on the reproductive process.","Create games using striking/fielding and net/wall game principles and concepts."],pehActivities:["Learner Conceptualized Sports","Striking/Fielding Games: Baseball, Cricket, Softball, Choctaw Stickball, and/or Kickball","Net/Wall Games: Table Tennis, Lawn Tennis, Volleyball, Squash, Badminton, Sepak Takraw, and/or Pickleball"]},
+3:{theme:"Integrative Creative Work of Selected World Music and Arts",ma:["Analyze the special purposes and applications of conventional, contemporary, and emerging concepts, techniques, processes, and/or practices in world performing and visual arts relevant to Filipino contexts.","Produce an integrative creative work about conventional, contemporary, and emerging concepts, techniques, processes, and/or practices of selected world performing and visual arts (e.g. arts for special purposes, contemporary performing and visual arts forms).","Assess their skills in relevant techniques, processes, and/or practices in relation to conventional, contemporary, and emerging performing and visual arts standards of the world in the production of their creative work."],peh:["Analyze the nature and the risk and protective factors for non-communicable diseases.","Formulate measures and strategies to prevent non-communicable diseases.","Analyze the nature and effects of hazards and disasters.","Formulate ways to prepare for or mitigate the effects of hazards and disasters.","Refine technical and expressive skills to develop proficiency in genre and style-specific techniques to master movement competence and physical activity participation."],pehActivities:["Dances of the Muslim South: from Maguindanao, Maranao, Tausug, Samal, Bajau, Yakan, Iranun, Sangir, Melabignan, Jama Mapun","Theatrical Dances: Basic Ballet, Jazz, Tap, Musical Theatre, Lyrical Dance, Contemporary Dance, Interpretative Dance"]}},
+10:{1:{theme:"Philippine Creative Industries within the Creative Economy",ma:["Discuss the emerging Philippine Creative Industries within the Creative Economy using relevant and credible information literature, emerging concepts, techniques, processes, and practices.","Analyze the composition and quality of selected local creative works based on the domain standards of the Philippine Creative Industries.","Assess relevant career options in creative industries based on their career plan analysis.","Produce creative works based on emerging concepts, techniques, processes, and practices used in a selected creative industry."],peh:["Describe the characteristics of an e-health literate individual.","Integrate skills and practices to be e-health literate.","Analyze ways to safeguard the health and well-being of mothers and children.","Integrate ways to prevent issues affecting mothers and children into family roles and responsibilities.","Discuss the role of physical activities in safeguarding the health of mothers and children.","Manage an e-sports and/or outdoor recreational activity, applying its concepts, principles, and required fitness concepts for active living."],pehActivities:["e-Sports: League of Legends, Dota, Hearthstone, Starcraft II, Rocket League, Minecraft, Valorant, Attack Online 2, Crossfire, Mobile Legends, Garena Free Fire, FIFA Online 4, PUBG Mobile, Arena of Valor, Tekken","Outdoor Recreation: Hiking/Trekking, Camping, Biking, Rock Climbing, Wall Climbing, Mountain Climbing, Water Rafting, Kayaking, Canoeing, Swimming, and/or Orienteering"]},
+2:{theme:"Challenges and Issues of Selected Creative Industries and Technologies in Philippine Creative Industries",ma:["Explain how technical and artistic elements, principles, and processes are applied in selected technology-based creative works within the Philippine creative industries.","Analyze the challenges and issues encountered by artists and practitioners in selected Philippine creative industries in relation to the use of available technologies.","Evaluate technology-based creative works based on the effective use of technical and artistic elements, principles, and processes.","Critique proposed strategies or solutions that address identified challenges and issues in the Philippine creative industries in preparation for the learners' intended career."],peh:["Discuss common community health issues, programs, and laws and policies.","Integrate the concept of One Health in understanding the interdependence of human, animal, and environmental health.","Organize physical activities to promote community health.","Perform dances to refine technical and expressive skills using genre and style specific techniques to master movement competence and physical activity participation."],pehActivities:["Dances of the Traditionalist Communities: ethnic groups of Mansaka, Tboli, Manobo, Blaan, Teduray, Bagobo, Ata, Mamanwa, Magguangan, Mandaya, Banwa-on, Bukidnon, Dulangan, Kalagan, Subanon, Tagakolu, Talaandig"]},
+3:{theme:"Music and Arts Multimedia Production",ma:["Determine the relevant contemporary and emerging concepts, processes, techniques, and practices in multimedia production.","Explore different roles and functions in a collaborative multimedia production.","Execute a collaborative multimedia production based on a given plan and concept.","Assess a production's strengths and areas for improvement based on technical and artistic elements, principles, and processes.","Evaluate their career choices in the creative industries based on their production of technology-based creative works, individual capacities, potentials, contexts, and preferences."],peh:["Integrate basic emergency care as part of first aid knowledge and skills.","Demonstrate skills in providing basic life support.","Manipulate combinations of the elements of dance and choreographic devices to communicate their choreographic intent, mastering movement competence and physical activity participation."],pehActivities:["Emerging/Popular Dances: TikTok dance, K-pop dances, street dance styles, cheer dance"]}}
+};
+
+</script>
+<script>
+// ============ STATE ============
+let mode = "single"; // single | batch
+let currentSheets = [];
+let weekAssignments = {}; // key `${grade}-${term}-${domain}` -> array of week numbers (or null), parallel to competency list
+
+const TERM_NAMES = {1:"First Term", 2:"Second Term", 3:"Third Term"};
+const DOMAIN_LABEL = {ma:"Music and Arts", peh:"Physical Education and Health"};
+const MAX_WEEK = 12;
+
+// ============ DOM ============
+const modeSeg = document.getElementById('modeSeg');
+const gradeSel = document.getElementById('gradeSel');
+const termSel = document.getElementById('termSel');
+const domainSel = document.getElementById('domainSel');
+const domainField = document.getElementById('domainField');
+const weekFocusFieldWrap = document.getElementById('weekFocusFieldWrap');
+const weekFocusSel = document.getElementById('weekFocusSel');
+const compFieldWrap = document.getElementById('compFieldWrap');
+const compBox = document.getElementById('compBox');
+const compHint = document.getElementById('compHint');
+const genBtn = document.getElementById('genBtn');
+const genBtnLabel = document.getElementById('genBtnLabel');
+const statusLine = document.getElementById('statusLine');
+const progressWrap = document.getElementById('progressWrap');
+const progressFill = document.getElementById('progressFill');
+const mainArea = document.getElementById('mainArea');
+const emptyState = document.getElementById('emptyState');
+
+const fSchool = document.getElementById('fSchool');
+const fTeacher = document.getElementById('fTeacher');
+const fSection = document.getElementById('fSection');
+const fSessions = document.getElementById('fSessions');
+const fDate = document.getElementById('fDate');
+
+// ============ WEEK ASSIGNMENT HELPERS ============
+function weekKey(grade, term, domain){ return `${grade}-${term}-${domain}`; }
+
+function ensureWeekAssignment(grade, term, domain){
+  const key = weekKey(grade, term, domain);
+  const list = BOW_DATA[grade][term][domain];
+  if(!weekAssignments[key]){
+    // default: spread competencies sequentially across weeks 1..n
+    weekAssignments[key] = list.map((_, i) => i + 1);
+  } else if(weekAssignments[key].length !== list.length){
+    // safety net if data shape ever mismatches
+    weekAssignments[key] = list.map((_, i) => i + 1);
+  }
+  return weekAssignments[key];
+}
+
+function distinctWeeks(weeksArr){
+  const set = new Set(weeksArr.filter(w => w !== null && w !== undefined && w !== ''));
+  return [...set].map(Number).sort((a,b)=>a-b);
+}
+
+// ============ MODE TOGGLE ============
+modeSeg.addEventListener('click', (e)=>{
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  [...modeSeg.children].forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  mode = btn.dataset.mode;
+  if(mode === 'batch'){
+    domainField.style.display = 'none';
+    weekFocusFieldWrap.style.display = 'none';
+    compFieldWrap.style.display = 'none';
+    genBtnLabel.textContent = '✨ Generate Full Term Batch';
+    compHint.textContent = 'Batch mode generates one lesson plan per week, per domain, using whatever competency→week mapping you\'ve set (or the default 1-competency-per-week pacing if you haven\'t customized it in Single Lesson mode).';
+  } else {
+    domainField.style.display = 'block';
+    weekFocusFieldWrap.style.display = 'block';
+    compFieldWrap.style.display = 'block';
+    genBtnLabel.textContent = '✨ Generate Lesson Plan';
+    renderCompetencyChecklist();
+  }
+});
+
+// ============ COMPETENCY + WEEK CHECKLIST (single mode) ============
+function renderCompetencyChecklist(){
+  const grade = gradeSel.value;
+  const term = termSel.value;
+
+  if(term === 'all'){
+    weekFocusSel.innerHTML = '<option value="">—</option>';
+    compBox.innerHTML = '<p class="hint">Switch to a specific term to map competencies to weeks.</p>';
+    return;
+  }
+
+  const domain = domainSel.value;
+  const rec = BOW_DATA[grade][term];
+  const list = rec[domain];
+  const weeks = ensureWeekAssignment(grade, term, domain);
+
+  // populate week focus dropdown from currently assigned weeks
+  const weeksPresent = distinctWeeks(weeks);
+  const prevFocus = weekFocusSel.value;
+  weekFocusSel.innerHTML = weeksPresent.map(w => `<option value="${w}">Week ${w}</option>`).join('');
+  if(weeksPresent.includes(Number(prevFocus))){
+    weekFocusSel.value = prevFocus;
+  }
+
+  let html = '';
+  if(domain === 'ma'){
+    html += `<div class="theme-tag">"${rec.theme}"</div>`;
+  }
+  html += `<h4>Competencies
+      <button type="button" id="checkAllComp">check all</button>
+      <button type="button" id="matchWeekComp">match selected week</button>
+    </h4>`;
+  html += `<div class="col-heads"><span></span><span>Learning Competency</span><span>Week</span></div>`;
+  list.forEach((c,i)=>{
+    const w = weeks[i] ?? '';
+    html += `<label class="comp-item">
+        <input type="checkbox" class="compChk" data-idx="${i}" checked>
+        <span>${c}</span>
+        <input type="number" class="wk-input" min="1" max="${MAX_WEEK}" value="${w}" data-idx="${i}" title="Week this competency is taught">
+      </label>`;
+  });
+  if(domain === 'peh' && rec.pehActivities && rec.pehActivities.length){
+    html += `<div class="activities-note"><b>Suggested activity bank (from BOW):</b><br>${rec.pehActivities.join('<br>')}</div>`;
+  }
+  compBox.innerHTML = html;
+
+  // wire up week number inputs -> update state + refresh week dropdown
+  compBox.querySelectorAll('.wk-input').forEach(inp=>{
+    inp.addEventListener('change', ()=>{
+      const idx = Number(inp.dataset.idx);
+      const val = inp.value === '' ? null : Number(inp.value);
+      weeks[idx] = val;
+      renderCompetencyChecklist();
+    });
+  });
+
+  document.getElementById('checkAllComp').addEventListener('click', ()=>{
+    compBox.querySelectorAll('.compChk').forEach(b=>b.checked = true);
+  });
+  document.getElementById('matchWeekComp').addEventListener('click', ()=>{
+    applyWeekFocusToChecklist();
+  });
+}
+
+function applyWeekFocusToChecklist(){
+  const focus = weekFocusSel.value;
+  if(focus === '') return;
+  const grade = gradeSel.value, term = termSel.value, domain = domainSel.value;
+  const weeks = ensureWeekAssignment(grade, term, domain);
+  compBox.querySelectorAll('.compChk').forEach(chk=>{
+    const idx = Number(chk.dataset.idx);
+    chk.checked = (Number(weeks[idx]) === Number(focus));
+  });
+}
+
+gradeSel.addEventListener('change', renderCompetencyChecklist);
+termSel.addEventListener('change', renderCompetencyChecklist);
+domainSel.addEventListener('change', renderCompetencyChecklist);
+weekFocusSel.addEventListener('change', applyWeekFocusToChecklist);
+renderCompetencyChecklist();
+
+// ============ CLAUDE API CALL ============
+async function generateLessonContent({grade, domainKey, theme, competencies, activities}){
+  const domainLabel = DOMAIN_LABEL[domainKey];
+  const activityLine = (domainKey === 'peh' && activities && activities.length)
+    ? `\nSuggested activity bank from the Budget of Work (optional inspiration, adapt to local context/available equipment):\n- ${activities.join('\n- ')}`
+    : '';
+
+  const prompt = `You are helping a Filipino DepEd MAPEH teacher draft part of a lesson plan using the ILAW lesson planning framework (MATATAG curriculum).
+
+Grade Level: Grade ${grade}
+Domain: ${domainLabel}
+Unit Theme: ${theme}
+Learning competencies this specific lesson/session must cover:
+- ${competencies.join('\n- ')}${activityLine}
+
+Return ONLY valid JSON, no markdown code fences, no commentary, matching exactly this shape:
+{
+"learning_objectives": ["...", "..."],
+"pre_lesson": "...",
+"flow": ["...", "..."],
+"learning_resources": ["...", "..."],
+"integration_opportunities": "...",
+"formative_assessment": "...",
+"extended_learning": "..."
+}
+
+Rules:
+- learning_objectives: 3-5 short, specific, observable objectives for ONE class session, phrased as action fragments.
+- pre_lesson: 1-3 sentences, a short readiness/warm-up activity connecting to learners' prior knowledge or experience.
+- flow: 4-7 short steps for the main learning experience, concrete teacher/learner actions, following a guide-practice-reflect progression appropriate for Grade ${grade} Filipino learners. Reference local/Philippine context where natural.
+- learning_resources: 4-8 short concrete items (materials, equipment, media, references), include at least one low-cost/local alternative.
+- integration_opportunities: 1-2 sentences on a cross-curricular or local-context connection, or "N/A" if genuinely none fits.
+- formative_assessment: 1-3 sentences describing a concrete formative task or checklist aligned to the objectives, plus a brief inclusive accommodation note.
+- extended_learning: 1-2 sentences, an optional take-home or beyond-classroom extension.
+Keep language plain and age-appropriate. Do not just repeat the competency text verbatim — build concrete, usable classroom detail on top of it.`;
+
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-6",
+      max_tokens: 1200,
+      messages: [{ role: "user", content: prompt }]
+    })
+  });
+  const data = await response.json();
+  const text = (data.content || []).map(b => b.text || "").join("\n");
+  const clean = text.replace(/```json/gi,'').replace(/```/g,'').trim();
+  return JSON.parse(clean);
+}
+
+// ============ RENDERING ============
+function esc(s){
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function listToEditableHTML(arr){
+  if(!arr || !arr.length) return '';
+  return '<ul>' + arr.map(i=>`<li>${esc(i)}</li>`).join('') + '</ul>';
+}
+
+function renderSheet(sheet){
+  const g = sheet.grade, term = sheet.term, domainLabel = DOMAIN_LABEL[sheet.domainKey];
+  const termName = TERM_NAMES[term];
+  const d = sheet.data;
+  const school = fSchool.value || '';
+  const teacher = fTeacher.value || '';
+  const section = fSection.value || '';
+  const sessions = fSessions.value || '';
+  const dateVal = fDate.value || '';
+  const weekLabel = sheet.week ? `Week ${sheet.week}` : '';
+
+  const compListHTML = '<ul>' + sheet.competencies.map(c=>`<li>${esc(c)}</li>`).join('') + '</ul>';
+
+  const wrap = document.createElement('article');
+  wrap.className = 'sheet';
+  wrap.innerHTML = `
+    <div class="sheet-toolbar">
+      <button type="button" class="dupBtn">+ duplicate</button>
+      <button type="button" class="delBtn">remove</button>
+    </div>
+    <div class="kicker">${termName} &middot; ${domainLabel} &middot; Grade ${g}${weekLabel ? ' &middot; '+weekLabel : ''}</div>
+    <h2 class="title">${esc(sheet.theme)}${weekLabel ? `<span class="week-badge">${weekLabel}</span>` : ''}</h2>
+
+    <table class="meta-table">
+      <tr><td class="label">Lesson Title</td><td class="value"><input type="text" value="${weekLabel ? weekLabel+' — ' : ''}${esc(sheet.theme)} — ${domainLabel}"></td></tr>
+      <tr><td class="label">Learning Area/s</td><td class="value"><input type="text" value="MAPEH — ${domainLabel} (Grade ${g}, ${termName}${weekLabel ? ', '+weekLabel : ''})"></td></tr>
+      <tr><td class="label">Name of Teacher/s</td><td class="value"><input type="text" value="${esc(teacher)}"></td></tr>
+      <tr><td class="label">Grade Level and Section</td><td class="value"><input type="text" value="${esc(section) || ('Grade '+g)}"></td></tr>
+      <tr><td class="label">School</td><td class="value"><input type="text" value="${esc(school)}"></td></tr>
+      <tr><td class="label">Week Number</td><td class="value"><input type="text" value="${weekLabel}"></td></tr>
+      <tr><td class="label">No. of Sessions</td><td class="value"><input type="text" value="${esc(sessions)}"></td></tr>
+      <tr><td class="label">Date(s)</td><td class="value"><input type="text" value="${esc(dateVal)}"></td></tr>
+      <tr><td class="label">References</td><td class="value"><input type="text" value="DepEd MATATAG Curriculum Guide — Music, Arts, Physical Education and Health; MAPEH Three-Term Budget of Work, Grade ${g} (DepEd, updated April 17, 2026)"></td></tr>
+      <tr><td class="label">Declaration of AI Use</td><td class="value"><input type="text" value="Generative AI (Claude) was used to help draft learning objectives, the learning experience flow, resources, and formative assessment based on the DepEd MAPEH Budget of Work competencies. All content was reviewed and adapted by the teacher before use. See DO 003 s.2026 Annex A."></td></tr>
+    </table>
+
+    <div class="section-block">
+      <div class="sec-head"><h3>Intentions</h3></div>
+      <div class="subfield">
+        <div class="sf-label">Learning Competency and<br>Curriculum Standards</div>
+        <div class="editable" contenteditable="true">${compListHTML}</div>
+      </div>
+      <div class="subfield">
+        <div class="sf-label">Learning Objectives<span class="ai-badge">AI-drafted</span></div>
+        <div class="editable" contenteditable="true">${listToEditableHTML(d.learning_objectives)}</div>
+      </div>
+      <div class="subfield">
+        <div class="sf-label">Learner Context<span class="sf-guide">Fill in based on your own class — recent performance, interests, strengths, barriers to learning.</span></div>
+        <div class="editable" contenteditable="true" data-placeholder="e.g. Most learners are kinesthetic and respond well to group games; a few need visual cues for instructions..."></div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="sec-head"><h3>Learning Experience</h3></div>
+      <div class="subfield">
+        <div class="sf-label">Pre-Lesson<span class="ai-badge">AI-drafted</span></div>
+        <div class="editable" contenteditable="true">${esc(d.pre_lesson||'')}</div>
+      </div>
+      <div class="subfield">
+        <div class="sf-label">Flow<span class="ai-badge">AI-drafted</span></div>
+        <div class="editable" contenteditable="true">${(function(){
+          if(!d.flow || !d.flow.length) return '';
+          return '<ol>' + d.flow.map(s=>`<li>${esc(s)}</li>`).join('') + '</ol>';
+        })()}</div>
+      </div>
+      <div class="subfield">
+        <div class="sf-label">Learning Resources<span class="ai-badge">AI-drafted</span></div>
+        <div class="editable" contenteditable="true">${listToEditableHTML(d.learning_resources)}</div>
+      </div>
+      <div class="subfield">
+        <div class="sf-label">Opportunities for Integration<span class="ai-badge">AI-drafted</span></div>
+        <div class="editable" contenteditable="true">${esc(d.integration_opportunities||'')}</div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="sec-head"><h3>Assessing Learning</h3></div>
+      <div class="subfield">
+        <div class="sf-label">Formative Assessment<span class="ai-badge">AI-drafted</span></div>
+        <div class="editable" contenteditable="true">${esc(d.formative_assessment||'')}</div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="sec-head"><h3>Ways Forward</h3></div>
+      <div class="subfield">
+        <div class="sf-label">Extended Learning<span class="ai-badge">AI-drafted</span></div>
+        <div class="editable" contenteditable="true">${esc(d.extended_learning||'')}</div>
+      </div>
+      <div class="subfield">
+        <div class="sf-label">Reflections<span class="sf-guide">Fill in after teaching — what to change next time, what to share with co-teachers or coaches.</span></div>
+        <div class="editable" contenteditable="true" data-placeholder="Write your reflection notes here after the lesson..."></div>
+      </div>
+    </div>
+  `;
+  wrap.querySelector('.delBtn').addEventListener('click', ()=>{ wrap.remove(); });
+  wrap.querySelector('.dupBtn').addEventListener('click', ()=>{
+    const clone = wrap.cloneNode(true);
+    clone.querySelector('.delBtn').addEventListener('click', ()=>{ clone.remove(); });
+    clone.querySelector('.dupBtn').addEventListener('click', ()=>{ /* no-op nested dup keeps simple */ });
+    wrap.parentNode.insertBefore(clone, wrap.nextSibling);
+  });
+  return wrap;
+}
+
+function renderAll(sheets){
+  mainArea.innerHTML = '';
+  const ribbon = document.createElement('div');
+  ribbon.className = 'term-ribbon';
+  ['1','2','3'].forEach(t=>{
+    const span = document.createElement('span');
+    span.textContent = TERM_NAMES[t];
+    if(sheets.some(s=>String(s.term)===t)) span.classList.add('active');
+    ribbon.appendChild(span);
+  });
+  mainArea.appendChild(ribbon);
+  const container = document.createElement('div');
+  container.id = 'sheetsContainer';
+  sheets.forEach(s => container.appendChild(renderSheet(s)) );
+  mainArea.appendChild(container);
+
+  const exportBar = document.createElement('div');
+  exportBar.className = 'export-bar';
+  exportBar.innerHTML = `
+    <button class="ex-word" id="exportWordBtn">⬇ Download as Word (.doc)</button>
+    <button class="ex-print" id="exportPrintBtn">🖨 Print / Save as PDF</button>
+  `;
+  mainArea.appendChild(exportBar);
+  document.getElementById('exportWordBtn').addEventListener('click', exportWord);
+  document.getElementById('exportPrintBtn').addEventListener('click', ()=>window.print());
+}
+
+// ============ EXPORT TO WORD ============
+function exportWord(){
+  const content = document.getElementById('sheetsContainer').innerHTML;
+  const styles = `
+    body{font-family:Calibri, Arial, sans-serif; font-size:11pt; color:#231942;}
+    h2{font-family:Georgia, serif; color:#3D1B5E;}
+    h3{font-family:Georgia, serif;}
+    table{width:100%; border-collapse:collapse; margin-bottom:16px;}
+    td{border:1px solid #ccc; padding:6px 10px; vertical-align:top;}
+    td.label{font-weight:bold; font-style:italic; width:25%; background:#F4F2F7;}
+    .sheet{page-break-after:always; margin-bottom:30px;}
+    .sheet-toolbar{display:none;}
+    .kicker{font-size:9pt; text-transform:uppercase; letter-spacing:1px; color:#C8285F;}
+    .sec-head h3{border-bottom:2px solid #231942; padding-bottom:4px;}
+    .ai-badge{font-size:8pt; background:#EAE6F0; color:#5B2A86; padding:1px 5px; border-radius:4px; margin-left:6px;}
+    .week-badge{font-size:9pt; background:#5B2A86; color:#fff; padding:2px 7px; border-radius:4px; margin-left:8px;}
+    .sf-label{font-weight:bold; font-style:italic; color:#3D1B5E;}
+    .subfield{margin-bottom:12px;}
+    .editable{border:1px solid #ddd; padding:6px 8px; margin-top:3px;}
+  `;
+  const html = `
+    <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+    <head><meta charset="utf-8"><title>MAPEH ILAW Lesson Plan</title><style>${styles}</style></head>
+    <body>${content}</body></html>`;
+  const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const g = gradeSel.value;
+  a.href = url;
+  a.download = `MAPEH_ILAW_Grade${g}_${mode==='batch'?'FullTerm':'Lesson'}.doc`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ============ GENERATE BUTTON ============
+genBtn.addEventListener('click', async ()=>{
+  emptyState.style.display = 'none';
+  genBtn.disabled = true;
+  statusLine.classList.remove('err');
+
+  try{
+    if(mode === 'single'){
+      const grade = gradeSel.value, term = termSel.value, domainKey = domainSel.value;
+      if(term === 'all'){
+        statusLine.textContent = 'Choose a specific term for a single lesson (or switch to Full Term Batch).';
+        genBtn.disabled = false;
+        return;
+      }
+      const rec = BOW_DATA[grade][term];
+      const checked = [...compBox.querySelectorAll('.compChk')].filter(c=>c.checked).map(c=>c.dataset.idx);
+      const competencies = checked.map(i=>rec[domainKey][i]);
+      if(!competencies.length){
+        statusLine.textContent = 'Select at least one competency.';
+        genBtn.disabled = false;
+        return;
+      }
+      const week = weekFocusSel.value || '';
+      statusLine.textContent = 'Drafting objectives, activities, and assessment…';
+      progressWrap.style.display = 'block';
+      progressFill.style.width = '40%';
+      const data = await generateLessonContent({
+        grade, domainKey, theme: rec.theme, competencies,
+        activities: rec.pehActivities
+      });
+      progressFill.style.width = '100%';
+      currentSheets = [{grade, term, domainKey, theme: rec.theme, competencies, week, data}];
+      renderAll(currentSheets);
+      statusLine.textContent = 'Done — review and edit any section before printing.';
+    } else {
+      // batch mode: one lesson per distinct week, per domain, for the chosen term(s)
+      const grade = gradeSel.value;
+      const termSelVal = termSel.value;
+      const terms = termSelVal === 'all' ? ['1','2','3'] : [termSelVal];
+      const jobs = [];
+      terms.forEach(t=>{
+        ['ma','peh'].forEach(domainKey=>{
+          const rec = BOW_DATA[grade][t];
+          const weeks = ensureWeekAssignment(grade, t, domainKey);
+          const wks = distinctWeeks(weeks);
+          wks.forEach(w=>{
+            const competencies = rec[domainKey].filter((_,i)=> Number(weeks[i]) === w);
+            jobs.push({term:t, domainKey, week:w, theme:rec.theme, competencies, activities:rec.pehActivities});
+          });
+        });
+      });
+      progressWrap.style.display = 'block';
+      const sheets = [];
+      for(let i=0;i<jobs.length;i++){
+        const job = jobs[i];
+        statusLine.textContent = `Generating ${TERM_NAMES[job.term]} — ${DOMAIN_LABEL[job.domainKey]} — Week ${job.week} (${i+1}/${jobs.length})…`;
+        progressFill.style.width = `${Math.round(((i)/jobs.length)*100)}%`;
+        const data = await generateLessonContent({
+          grade, domainKey: job.domainKey, theme: job.theme, competencies: job.competencies,
+          activities: job.activities
+        });
+        sheets.push({grade, term: job.term, domainKey: job.domainKey, theme: job.theme, competencies: job.competencies, week: job.week, data});
+      }
+      progressFill.style.width = '100%';
+      currentSheets = sheets;
+      renderAll(currentSheets);
+      statusLine.textContent = `Done — generated ${sheets.length} lesson plan${sheets.length>1?'s':''} across ${terms.length} term(s). Review and edit before use.`;
+    }
+  }catch(err){
+    console.error(err);
+    statusLine.classList.add('err');
+    statusLine.textContent = 'Something went wrong generating content. This AI feature only works while this tool is open inside Claude — try again, or fill sections in manually.';
+  }finally{
+    genBtn.disabled = false;
+    setTimeout(()=>{ progressWrap.style.display='none'; progressFill.style.width='0%'; }, 1200);
+  }
+});
+
+</script>
+</body>
+</html>
